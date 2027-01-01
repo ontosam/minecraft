@@ -1,0 +1,252 @@
+/* Ezra's Pumpkin Patch — all UI. Touch-first, no zoom/scroll, safe-area aware.
+   Chunky pixel-art goodies on a canvas, soft rounded wooden buttons around it. */
+
+:root {
+  --ink: #1e1a24;
+  --cream: #fff7e6;
+  --wood: #b27a45;
+  --wood-dark: #6e4524;
+  --wood-light: #d9a46a;
+  --gold: #ffd23f;
+  --green: #4fbf4a;
+  --red: #e0403a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  background: #4f9a3f;
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hidden { display: none !important; }
+
+/* ---------- Page: top bar, garden bed, grow-chart ---------- */
+#app {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: linear-gradient(#74c65e, #4f9a3f);
+}
+
+#hud {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 8px 6px;
+}
+
+.round {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  box-shadow: 0 3px 0 var(--wood-dark);
+  font-size: 21px;
+  line-height: 1;
+}
+.round:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--wood-dark); }
+
+.box {
+  flex: 0 0 auto;
+  min-width: 58px;
+  height: 48px;
+  padding: 2px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--wood-dark);
+}
+.box small { font-size: 10px; font-weight: 800; letter-spacing: 1px; line-height: 1.1; color: var(--wood-dark); }
+.box b { font-size: 21px; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#box-score { flex: 1 1 auto; max-width: 150px; }
+#box-score.bump b { animation: bump .25s ease-out; }
+#box-best b { font-size: 17px; color: var(--wood-dark); }
+#box-next img { width: 26px; height: 26px; }
+
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+#stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+#field {
+  position: relative;
+  flex: none;               /* main.js sets its width + height to fit the screen */
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 0 0 4px var(--wood-dark), 0 7px 0 4px rgba(0, 0, 0, .2);
+  touch-action: none;
+}
+
+#bed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 21%;
+  transform: translate(-50%, -8px);
+  max-width: 92%;
+  padding: 7px 16px;
+  background: var(--cream);
+  border: 3px solid var(--wood-dark);
+  border-radius: 999px;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* The grow-chart: every goodie from the Pea to the Giant Pumpkin. */
+#chart {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 6px 9px;
+}
+#chart .rail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 8px;
+  background: var(--wood);
+  border: 3px solid var(--wood-dark);
+  border-radius: 14px;
+  box-shadow: inset 0 2px 0 var(--wood-light);
+}
+#chart .it { width: 7.1vw; height: 7.1vw; max-width: 40px; max-height: 40px; }
+#chart .it img { display: block; width: 100%; height: 100%; }
+#chart .it.unseen img { filter: brightness(0); opacity: .3; }
+#chart .it.pop { animation: chartpop .7s ease-out; }
+@keyframes chartpop { 0% { transform: scale(1); } 30% { transform: scale(1.7); } 100% { transform: scale(1); } }
+
+/* ---------- Pop-up card ---------- */
+#card {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(30, 26, 36, .55);
+}
+.card-box {
+  width: 100%;
+  max-width: 340px;
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 18px 16px;
+  text-align: center;
+  background: var(--cream);
+  border: 4px solid var(--wood-dark);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 var(--wood-dark);
+}
+#card-title { font-size: 25px; font-weight: 900; line-height: 1.15; }
+#card-img { width: 96px; height: 96px; margin: 10px auto 6px; display: block; }
+#card-text { font-size: 17px; font-weight: 700; line-height: 1.3; }
+#card-score { margin-top: 8px; font-size: 19px; font-weight: 900; color: var(--wood-dark); }
+#card-score:empty { display: none; }
+#card-buttons { margin-top: 4px; }
+#card-buttons button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 20px;
+  font-weight: 900;
+}
+#card-buttons button.primary { background: #8ef06a; font-size: 23px; }
+#card-buttons button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+#error-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .75); z-index: 100; padding: 20px; }
+#error-overlay .box { display: block; height: auto; background: #fff; color: #222; border-radius: 16px; padding: 20px; max-width: 640px; }
+#error-overlay pre { white-space: pre-wrap; font-size: 12px; margin-top: 10px; max-height: 50vh; overflow: auto; -webkit-user-select: text; user-select: text; }
+#error-overlay button { margin-top: 14px; padding: 12px 22px; border-radius: 14px; border: 3px solid #222; background: #8ef06a; font-size: 20px; font-weight: 900; }
+
+/* ---------- Narrow phones: a slightly smaller top bar so it always fits ---------- */
+@media (max-width: 400px) {
+  #hud { gap: 5px; padding: 8px 6px 6px; }
+  .round { width: 40px; height: 40px; font-size: 17px; }
+  .box { min-width: 48px; height: 44px; padding: 2px 5px; }
+  .box b { font-size: 19px; }
+  #box-best b { font-size: 15px; }
+  #box-next img { width: 22px; height: 22px; }
+}
+
+/* ---------- Short, wide screens (a phone on its side): bar left, chart right ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  #app { flex-direction: row; }
+  #hud { flex-direction: column; padding: 6px 4px 6px 10px; }
+  #box-score { flex: 0 0 auto; max-width: none; }
+  .round { width: 42px; height: 42px; font-size: 18px; }
+  .box { height: 44px; }
+  #box-next img { width: 22px; height: 22px; }
+  #chart { padding: 6px 10px 6px 4px; }
+  #chart .rail { flex-direction: column; padding: 6px 5px; }
+  #chart .it { width: 7vh; height: 7vh; max-width: 34px; max-height: 34px; }
+}

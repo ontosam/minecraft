@@ -105,3 +105,25 @@ is involved and the number is never saved or sent anywhere.
 **Grown-ups:** tap ⚙️, hold the circle for 3 seconds and answer the sum. There
 you can turn the energy limit on/off, set a pretend card limit, see every
 pretend purchase, set a break reminder, and change sound / read-aloud.
+
+
+---
+
+## 🎃 Ezra's Pumpkin Patch (a third game)
+
+**https://ontosam.github.io/minecraft/patch/** (Share → Add to Home Screen, or
+pick **🎃 Pumpkin Patch** in the 🌍 Worlds menu)
+
+An original drop-and-merge garden game. Slide a finger to aim, let go to drop a
+garden goodie into the bed. They fall, roll and bump; when two of the same
+touch they grow into the next bigger one — 11 to find, **Pea → Blueberry →
+Radish → Onion → Tomato → Potato → Beet → Cabbage → Cauliflower → Sunflower →
+Giant Pumpkin**. Two Giant Pumpkins make a Big Harvest. The round ends gently
+("The garden bed is full!") when the pile stays over the dotted line; the best
+score and the grow-chart are kept. The name, the goodies and all the art are
+our own. No ads, no shop, nothing to buy.
+
+```
+node patch/tests/rules.mjs        # rules + physics checks (plain Node)
+node scripts/make-patch-icons.mjs # regenerate its home-screen icons
+```
