@@ -1917,6 +1917,70 @@ grown-ups switch. **sw v52→v53.**
   e2e "3b" recreates it with real touches (touchStart+moves, no lift, then a
   second finger). **sw v53→v54.**
 
+## Status (session 49) — 🎃 Ezra's Pumpkin Patch: a third game at `/patch/`
+Dad: "Ezra wants to play the suika watermelon Japanese game… is it possible to
+build one" in this repo. Like MineTap and Verity, that game's name, fruit
+line-up, faces, art, music and layout belong to its maker, so we **did not copy
+it**: this is an **original game in the same genre** (drop round things into a
+box, two of the same merge into the next bigger one). **sw v54→v55** (root
+`sw.js` precaches `/patch/` too and falls back to `patch/index.html` offline).
+- **⚠️ NOT on `main` yet.** This session was asked to push to a new branch
+  **`claude/pumpkin-patch-drop-game`** and open a **draft PR** only — no mirror
+  to `main`, no deploy. It goes live at
+  https://ontosam.github.io/minecraft/patch/ once the dad merges the PR.
+- **Game:** a garden bed (360×520 game units). Slide a finger (or mouse, or
+  ←/→) to aim, let go (or Space) to drop. 11 goodies, `ITEMS` in
+  `patch/js/game.js`: Pea → Blueberry → Radish → Onion → Tomato → Potato → Beet
+  → Cabbage → Cauliflower → Sunflower → **Giant Pumpkin**. Only the 5 smallest
+  come to hand (`DROP_WEIGHTS`, small ones most often). Growing a goodie scores
+  its `pts`; two Giant Pumpkins = "Big harvest" (+150, both vanish). The round
+  ends when a settled goodie stays above the dotted line (`LINE_Y`) for
+  `FULL_SECS` = 2.5 s — the line blinks and the top tints red from 0.5 s, and
+  falling goodies don't count. Gentle ending card ("The garden bed is full!" +
+  Play again); best score + grow-chart are kept; 🔄 New game asks first and the
+  big button is "Keep playing".
+- **Files** (`patch/`): `js/game.js` (pure rules + a small home-made physics
+  step, no DOM, emits `game.on(type, data)`: drop/land/merge/harvest/danger/
+  over/reset), `js/main.js` (screen: canvas bed, top bar, grow-chart, cards,
+  sparkles, input, saving), `js/art.js` (11 procedural 16px painters — pure
+  functions; in the game each is scaled up crisp and cut into a smooth circle
+  with a dark rim so it still looks round when rolled), `js/sound.js`,
+  `patch.css`, `manifest.webmanifest`, `icons/` (from
+  `scripts/make-patch-icons.mjs`). Save key **`ezrapatch.save.v1`** (the bed is
+  saved mid-round and comes back after a reload).
+- **Physics** (`Game._sub`): 60 Hz, 4 sub-steps × 3 passes of "move, push
+  overlapping circles apart (heavier moves less), then speed = how far it
+  really moved", plus a little rub friction and cosmetic rolling. No bounce —
+  piles settle calm. A freshly grown goodie starts at 55% size and puffs up in
+  0.14 s so it nudges its neighbours instead of exploding. Knobs at the top of
+  `game.js` (`GRAVITY`, `FRICTION`, `ITEMS[].r`, `LINE_Y`, `FULL_SECS`).
+- **Plug-in points in Blocks:** a last 🌍 Worlds-menu button "🎃 Pumpkin Patch"
+  (`buildWorldMenu`, right after the Mine's); the Patch's 🏠 button links back.
+  Nothing else in Blocks or the Mine changed.
+- **Verified (no browser this session!):** this sandbox had **no bundled
+  Chromium** (`/opt/pw-browsers` missing, Playwright downloads switched off),
+  so the CDP approach used for the Mine could not run. Instead:
+  `node patch/tests/rules.mjs` (**366 checks**, plain Node: every merge step,
+  chain merges, harvest, line/grace rules, save/load incl. junk saves, 30
+  whole robot games for sanity/overlap/speed) and
+  `PATCH_TEST_DEPS=<folder> node patch/tests/screen.mjs [pictures-folder]`
+  (**115 checks**: the real `index.html` + `main.js` in jsdom with a real 2D
+  canvas — real pointer/key events, aim + drop, lost finger-lift, cards,
+  top bar, chart, autosave + reload, 7 screen sizes, 3 robot games played by
+  touch; needs `jsdom` + `@napi-rs/canvas` installed OUTSIDE the repo, see
+  `patch/tests/harness.mjs`). Pictures of the canvas were looked at, and the
+  page layout (top bar, bed, chart, cards) was looked at as static snapshots
+  laid out by WeasyPrint at phone / small phone / iPad / sideways sizes.
+  **Not verified:** anything in a real browser — real iPad touch, real sound,
+  CSS details WeasyPrint can't do (media queries were applied by hand, no
+  `filter`), and the PWA install. The first session that has a browser should
+  open `/patch/` at a few sizes and add a CDP e2e like `mine/tests/e2e.mjs`.
+- **Dad may want to change:** the name, the goodie line-up, how forgiving the
+  line is (`FULL_SECS`), and whether to add read-aloud like the Mine.
+- **Backlog ideas:** a "shake the bed" helper button, read-aloud for the cards,
+  a Blocks 💎 reward for growing the first Giant Pumpkin (same origin → shared
+  localStorage), seasonal skins.
+
 ## (SUPERSEDED in session 26) — old plan: Lego World = the Fun Hub ("Vegas")
 **This plan was replaced** (see session 26): Lego World stayed a *build* world
 and the fun hub became the separate **Secret World** (`js/secretworld.js`). Kept
@@ -2001,6 +2065,8 @@ play; full world-hop + reload regression green, zero errors; screenshots.
   as-is. Every push to `main` auto-redeploys (~1 min).
 - Dev branch is **`claude/tender-mayer-550bb0`**; we push there AND mirror to
   `main` (`git push origin claude/tender-mayer-550bb0:main`). Keep both in sync.
+  (Exception: session 49's Pumpkin Patch sits on its own branch behind a draft
+  PR until the dad merges it — see that Status section.)
 - The Claude GitHub App token **cannot enable Pages** ("Resource not accessible
   by integration") — the repo owner enabled it once by hand. Don't re-add a
   Pages Actions workflow expecting it to self-enable.

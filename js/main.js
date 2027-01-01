@@ -2856,6 +2856,17 @@ function buildWorldMenu() {
     location.href = 'mine/';
   });
   body.appendChild(mine);
+  // The third game, Ezra's Pumpkin Patch (/patch/): drop two of the same garden
+  // goodie together to grow a bigger one. Its 🏠 button comes back here.
+  const patch = document.createElement('button');
+  patch.className = 'portal-choice';
+  patch.innerHTML = '<span class="pe">🎃</span><b>Pumpkin Patch</b><small>drop &amp; merge game</small>';
+  patch.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); closeWorldMenu();
+    try { if (saveDirty) saveGame(); goals.save(); } catch (err) { /* keep going */ }
+    location.href = 'patch/';
+  });
+  body.appendChild(patch);
 }
 function openWorldMenu() { buildWorldMenu(); document.getElementById('worldmenu').classList.remove('hidden'); }
 function closeWorldMenu() { document.getElementById('worldmenu').classList.add('hidden'); }

@@ -1,6 +1,7 @@
-// Offline service worker for Ezra's Blocks and Ezra's Mine (/mine/).
+// Offline service worker for Ezra's Blocks, Ezra's Mine (/mine/) and
+// Ezra's Pumpkin Patch (/patch/).
 // Bump CACHE to push an update.
-const CACHE = 'ezrablocks-v54';
+const CACHE = 'ezrablocks-v55';
 const CORE = [
   '', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/main.js', 'js/math.js', 'js/gfx.js', 'js/world.js', 'js/worlds.js',
@@ -14,6 +15,10 @@ const CORE = [
   'mine/js/main.js', 'mine/js/game.js', 'mine/js/data.js', 'mine/js/art.js',
   'mine/js/sound.js', 'mine/js/fmt.js',
   'mine/icons/icon-192.png', 'mine/icons/icon-512.png', 'mine/icons/apple-touch-icon.png',
+  // Ezra's Pumpkin Patch (the drop-and-merge game)
+  'patch/', 'patch/index.html', 'patch/patch.css', 'patch/manifest.webmanifest',
+  'patch/js/main.js', 'patch/js/game.js', 'patch/js/art.js', 'patch/js/sound.js',
+  'patch/icons/icon-192.png', 'patch/icons/icon-512.png', 'patch/icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (e) => {
@@ -45,7 +50,10 @@ self.addEventListener('fetch', (e) => {
     }).catch(() => caches.match(req).then((hit) => {
       if (hit) return hit;
       // Offline and not cached: open whichever game the link was for.
-      if (req.mode === 'navigate') return caches.match(new URL(req.url).pathname.includes('/mine/') ? 'mine/index.html' : 'index.html');
+      if (req.mode === 'navigate') {
+        const p = new URL(req.url).pathname;
+        return caches.match(p.includes('/mine/') ? 'mine/index.html' : p.includes('/patch/') ? 'patch/index.html' : 'index.html');
+      }
     }))
   );
 });
